@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e7">
+  <title>Stillpoint — make room for one thing</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f0e7;
+      --ink: #252c27;
+      --muted: #62645a;
+      --line: #dedbd1;
+      --moss: #536c53;
+      --moss-dark: #405740;
+      --card: #faf8f2;
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--paper);
+      background-image: radial-gradient(#777a7015 .7px, transparent .7px);
+      background-size: 7px 7px;
+    }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    .frame { width: min(100% - 40px, 1100px); margin: 0 auto; }
+    header {
+      height: 84px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 650; letter-spacing: -.03em; }
+    .mark { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--moss); border-radius: 50%; color: var(--moss); font: 17px Georgia, serif; }
+    .private { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    main { display: grid; grid-template-columns: 1fr 290px; gap: clamp(40px, 9vw, 130px); padding: clamp(50px, 10vh, 100px) 0 80px; align-items: center; }
+    .eyebrow { margin: 0 0 18px; color: var(--moss); font: 650 11px/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 590px; margin: 0; font-size: clamp(44px, 6.3vw, 78px); font-weight: 400; letter-spacing: -.06em; line-height: .99; }
+    h1 em { color: var(--moss); font-weight: 400; }
+    .intro { max-width: 390px; margin: 23px 0 37px; color: var(--muted); font: 15px/1.7 ui-sans-serif, system-ui, sans-serif; }
+    .modes { display: flex; gap: 8px; margin-bottom: 24px; }
+    .mode { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 10px 16px; font: 12px ui-sans-serif, system-ui, sans-serif; transition: background .18s, color .18s, border-color .18s; }
+    .mode[aria-pressed="true"] { color: #fff; background: var(--moss); border-color: var(--moss); }
+    .clock { font-size: clamp(76px, 13vw, 136px); letter-spacing: -.08em; font-variant-numeric: tabular-nums; line-height: .95; }
+    .clock small { display: inline-block; margin-left: 6px; color: var(--muted); font-size: .34em; letter-spacing: -.02em; }
+    .timer-track { height: 3px; max-width: 500px; margin: 26px 0 24px; overflow: hidden; background: #dedbd1; }
+    .timer-progress { width: 0; height: 100%; background: var(--moss); transition: width .35s linear; }
+    .controls { display: flex; align-items: center; gap: 14px; }
+    .primary { min-width: 128px; border: 0; border-radius: 4px; padding: 14px 24px; color: white; background: var(--ink); font: 600 13px ui-sans-serif, system-ui, sans-serif; transition: background .18s, transform .18s; }
+    .primary:hover { background: var(--moss-dark); transform: translateY(-1px); }
+    .quiet-button { border: 0; background: transparent; color: var(--muted); padding: 12px 6px; font: 12px ui-sans-serif, system-ui, sans-serif; }
+    .quiet-button:hover { color: var(--ink); }
+    .note { margin: 18px 0 0; color: var(--muted); font: 11px ui-sans-serif, system-ui, sans-serif; }
+    aside { padding: 27px 24px; background: var(--card); border: 1px solid var(--line); }
+    .aside-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    h2 { margin: 0; font-size: 21px; font-weight: 400; letter-spacing: -.03em; }
+    .today { color: var(--muted); font: 10px ui-sans-serif, system-ui, sans-serif; }
+    .count { margin: 23px 0 3px; font-size: 48px; letter-spacing: -.06em; }
+    .count-label { color: var(--muted); font: 11px ui-sans-serif, system-ui, sans-serif; }
+    .session-list { display: grid; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
+    .session-list li { display: flex; align-items: center; gap: 10px; color: #575e56; font: 12px ui-sans-serif, system-ui, sans-serif; }
+    .session-dot { width: 7px; height: 7px; border: 1px solid var(--moss); border-radius: 50%; }
+    .empty { color: var(--muted); font: 12px/1.6 ui-sans-serif, system-ui, sans-serif; }
+    footer { padding: 18px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font: 10px ui-sans-serif, system-ui, sans-serif; letter-spacing: .04em; }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; gap: 44px; padding-top: 58px; }
+      aside { max-width: 460px; }
+      .private { font-size: 10px; }
+      h1 { max-width: 450px; }
+    }
+    @media (max-width: 390px) {
+      .frame { width: min(100% - 28px, 1100px); }
+      .clock { font-size: 72px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">s</span> stillpoint</div>
+      <div class="private">LOCAL BY DESIGN &nbsp;·&nbsp; YOUR SESSION STAYS HERE</div>
+    </header>
+    <main>
+      <section aria-labelledby="headline">
+        <p class="eyebrow">A little room to think</p>
+        <h1 id="headline">Make room for <em>one thing.</em></h1>
+        <p class="intro">Choose a stretch of time. Let the rest wait. Your focus stays with you, even when this tab doesn't.</p>
+        <div class="modes" aria-label="Timer length">
+          <button class="mode" data-minutes="25" aria-pressed="true">Focus · 25</button>
+          <button class="mode" data-minutes="5" aria-pressed="false">Short rest · 5</button>
+          <button class="mode" data-minutes="15" aria-pressed="false">Long rest · 15</button>
+        </div>
+        <div class="clock" id="timer" role="timer" aria-live="off">25:00<small>min</small></div>
+        <div class="timer-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="timer-progress"></div></div>
+        <div class="controls">
+          <button class="primary" id="toggle">Begin focus</button>
+          <button class="quiet-button" id="reset">Start over</button>
+        </div>
+        <p class="note" id="status" aria-live="polite">A small beginning is still a beginning.</p>
+      </section>
+      <aside aria-label="Today's sessions">
+        <div class="aside-head"><h2>Today, so far</h2><span class="today" id="date"></span></div>
+        <div class="count" id="count">0</div>
+        <div class="count-label">focus sessions finished</div>
+        <ul class="session-list" id="sessions"><li class="empty">Your first finished session will find a place here.</li></ul>
+      </aside>
+    </main>
+    <footer>STILLPOINT &nbsp; / &nbsp; A QUIET TOOL FOR THE WORK THAT MATTERS</footer>
+  </div>
+  <script>
+    (() => {
+      const timer = document.querySelector("#timer");
+      const toggle = document.querySelector("#toggle");
+      const reset = document.querySelector("#reset");
+      const progress = document.querySelector(".timer-progress");
+      const bar = document.querySelector(".timer-track");
+      const status = document.querySelector("#status");
+      const modes = [...document.querySelectorAll(".mode")];
+      const sessionKey = "stillpoint.sessions.v1";
+      let duration = 25 * 60;
+      let deadline = 0;
+      let secondsLeft = duration;
+      let interval = null;
+      let running = false;
+      let label = "Focus";
+
+      function sessions() {
+        try {
+          const data = JSON.parse(localStorage.getItem(sessionKey) || "[]");
+          return Array.isArray(data) ? data.filter(item => item && typeof item.day === "string" && typeof item.at === "string") : [];
+        } catch { return []; }
+      }
+      function renderSessions() {
+        const today = new Date().toLocaleDateString("en-CA");
+        const todaySessions = sessions().filter(item => item.day === today);
+        const finished = todaySessions.slice(-8).reverse();
+        document.querySelector("#count").textContent = String(todaySessions.length);
+        const list = document.querySelector("#sessions");
+        list.replaceChildren();
+        if (!finished.length) {
+          const empty = document.createElement("li");
+          empty.className = "empty";
+          empty.textContent = "Your first finished session will find a place here.";
+          list.append(empty);
+          return;
+        }
+        for (const item of finished) {
+          const row = document.createElement("li");
+          const dot = document.createElement("span");
+          dot.className = "session-dot";
+          dot.setAttribute("aria-hidden", "true");
+          row.append(dot, document.createTextNode(`${item.label} · ${item.at}`));
+          list.append(row);
+        }
+      }
+      function paint() {
+        const minutes = Math.floor(secondsLeft / 60);
+        const seconds = secondsLeft % 60;
+        timer.firstChild.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        const percent = Math.round(((duration - secondsLeft) / duration) * 100);
+        progress.style.width = `${percent}%`;
+        bar.setAttribute("aria-valuenow", String(percent));
+        toggle.textContent = running ? "Take a pause" : (secondsLeft === duration ? `Begin ${label.toLowerCase()}` : "Carry on");
+      }
+      function finish() {
+        clearInterval(interval);
+        interval = null;
+        running = false;
+        secondsLeft = 0;
+        if (label === "Focus") {
+          const data = sessions();
+          data.push({ day: new Date().toLocaleDateString("en-CA"), at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), label });
+          try { localStorage.setItem(sessionKey, JSON.stringify(data.slice(-250))); } catch { status.textContent = "Session finished. Browser storage is full, so it wasn't saved."; }
+          renderSessions();
+        }
+        status.textContent = label === "Focus" ? "Well done. Leave a little room to breathe." : "Rest complete. Come back when you're ready.";
+        paint();
+      }
+      function tick() {
+        secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        if (secondsLeft === 0) finish();
+        else paint();
+      }
+      function setMode(button) {
+        if (running) return;
+        modes.forEach(mode => mode.setAttribute("aria-pressed", String(mode === button)));
+        duration = Number(button.dataset.minutes) * 60;
+        secondsLeft = duration;
+        label = button.textContent.split(" ·")[0];
+        status.textContent = label === "Focus" ? "A small beginning is still a beginning." : "A pause is part of the work.";
+        paint();
+      }
+      toggle.addEventListener("click", () => {
+        if (running) {
+          tick();
+          if (!running) return;
+          clearInterval(interval);
+          running = false;
+          secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          status.textContent = "Paused. Your place is held.";
+        } else {
+          if (secondsLeft === 0) secondsLeft = duration;
+          deadline = Date.now() + secondsLeft * 1000;
+          running = true;
+          status.textContent = "One thing at a time.";
+          interval = setInterval(tick, 250);
+        }
+        paint();
+      });
+      reset.addEventListener("click", () => {
+        clearInterval(interval);
+        interval = null;
+        running = false;
+        secondsLeft = duration;
+        status.textContent = "A small beginning is still a beginning.";
+        paint();
+      });
+      modes.forEach(mode => mode.addEventListener("click", () => setMode(mode)));
+      document.querySelector("#date").textContent = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      renderSessions();
+      paint();
+    })();
+  </script>
+</body>
+</html>
